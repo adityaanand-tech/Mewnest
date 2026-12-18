@@ -1,0 +1,4 @@
+﻿<!-- viewBox 0 0 200 200, pivot = (100, 140) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <path d="M 79 140 A 21 20 0 1 0 121 140 A 21 20 0 1 0 79 140 Z" fill="#FFFFFF" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

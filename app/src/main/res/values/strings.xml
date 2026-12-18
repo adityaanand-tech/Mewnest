@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Mewnest</string>
+    <string name="screen_title_pet">Pet</string>
+    <string name="notification_channel_name">Pet care reminders</string>
+    <string name="notification_channel_description">Gentle reminders when your pet is hungry or misses you</string>
+    <string name="overlay_channel_name">Floating pet overlay</string>
+    <string name="overlay_channel_description">Shows your roaming pet over other apps when Mewnest is in the background</string>
+</resources>

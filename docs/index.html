@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<title>Mewnest — Android Virtual Pet App</title>
+<meta name="description" content="Adopt one of 10 cats or 10 dogs on Android. Feed, play, clean, and let your pet walk right over your screen while Mewnest runs in the background.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="mewnest-logo.png">
+<meta property="og:image" content="mewnest-logo.png">
+<meta name="theme-color" content="#fffdf9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/lenis.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="brand" href="#top">
+      <span class="brand__icon" aria-hidden="true"><img src="favicon.svg" alt="" width="30" height="30"></span>
+      <span>Mewnest</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#overlay">Screen Roaming</a>
+      <a href="#pets">20 Pets</a>
+      <a href="#care">Care &amp; Moods</a>
+      <a href="#setup-guide">Setup Guide</a>
+    </nav>
+    <div class="topbar__actions">
+      <a class="btn btn--primary topbar__cta" href="#setup-guide">Setup after install</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="container hero__grid">
+      <div>
+        <span class="eyebrow">Android 8.0+ Virtual Pet App</span>
+        <h1 id="hero-h">A cozy pocket cat or dog that walks across your phone.</h1>
+        <p class="hero__lead">Choose from 10 cats and 10 dogs, feed and play in an illustrated meadow, or minimize Mewnest and keep your pet roaming over other apps. Free, offline, zero ads.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#setup-guide">How to set up after install</a>
+          <a class="btn btn--secondary" href="#pets">Explore 20 breeds</a>
+        </div>
+        <div class="hero__specs">
+          <span class="spec-pill">10 Cats + 10 Dogs</span>
+          <span class="spec-pill">Works offline</span>
+          <span class="spec-pill">Zero accounts or ads</span>
+        </div>
+      </div>
+
+      <div class="phone-stage-wrap">
+        <div class="android-phone" id="hero-phone" aria-label="Interactive Mewnest Android app preview">
+          <div class="android-phone__screen">
+            <div class="android-statusbar">
+              <span>9:41</span>
+              <span class="android-camera-dot" aria-hidden="true"></span>
+              <span>Offline</span>
+            </div>
+            <div class="app-header">
+              <span class="app-header__title" id="hero-pet-title">Meow · Grey Tabby</span>
+              <button type="button" class="sky-toggle" id="toggle-sky-btn" aria-pressed="false">Day</button>
+            </div>
+            <div class="meadow-canvas">
+              <svg class="meadow-canvas__svg" id="meadow-bg-svg" viewBox="0 0 200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+              <div class="hud-stats">
+                <div class="hud-pill">
+                  <div class="hud-pill__top"><span>Hung</span><span id="val-hunger">85</span></div>
+                  <div class="hud-pill__track"><div class="hud-pill__fill" id="bar-hunger" style="width:85%"></div></div>
+                </div>
+                <div class="hud-pill">
+                  <div class="hud-pill__top"><span>Hap</span><span id="val-happy">90</span></div>
+                  <div class="hud-pill__track"><div class="hud-pill__fill" id="bar-happy" style="width:90%"></div></div>
+                </div>
+                <div class="hud-pill">
+                  <div class="hud-pill__top"><span>Enr</span><span id="val-energy">80</span></div>
+                  <div class="hud-pill__track"><div class="hud-pill__fill" id="bar-energy" style="width:80%"></div></div>
+                </div>
+                <div class="hud-pill">
+                  <div class="hud-pill__top"><span>Cln</span><span id="val-clean">88</span></div>
+                  <div class="hud-pill__track"><div class="hud-pill__fill" id="bar-clean" style="width:88%"></div></div>
+                </div>
+              </div>
+              <div class="pet-stage-slot">
+                <span class="pet-mood-tag" id="pet-mood-tag">Happy</span>
+                <svg class="hero-pet-svg" id="hero-pet-svg" viewBox="0 0 200 200" role="button" tabindex="0" aria-label="Tap to pet companion"></svg>
+              </div>
+            </div>
+            <div class="app-action-bar" role="group" aria-label="Try interactive pet actions">
+              <button type="button" class="care-btn" data-pet-action="feed" aria-pressed="false">Feed</button>
+              <button type="button" class="care-btn" data-pet-action="pet" aria-pressed="false">Pet</button>
+              <button type="button" class="care-btn" data-pet-action="ball" aria-pressed="false">Ball</button>
+              <button type="button" class="care-btn" data-pet-action="clean" aria-pressed="false">Clean</button>
+              <button type="button" class="care-btn" data-pet-action="sleep" aria-pressed="false">Sleep</button>
+            </div>
+            <div class="android-gesture-bar" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+        <div class="quick-breeds" id="hero-breed-strip" aria-label="Try different breeds on the live phone"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="overlay" aria-labelledby="overlay-h">
+    <div class="container">
+      <div class="overlay-demo">
+        <div>
+          <span class="section__kicker">Background Overlay Mode</span>
+          <h2 id="overlay-h">Keep your pet roaming while you browse or message.</h2>
+          <p class="section__sub">Turn on <strong>Display pet in background</strong> inside Settings and minimize Mewnest. Your cat or dog wanders right over other apps.</p>
+          <ul class="overlay-demo__points">
+            <li><span class="overlay-dot" aria-hidden="true"></span><span>Drag your pet anywhere along your screen whenever they are in the way.</span></li>
+            <li><span class="overlay-dot" aria-hidden="true"></span><span>Double-tap the floating pet at any time to jump right back into Mewnest to feed or play.</span></li>
+            <li><span class="overlay-dot" aria-hidden="true"></span><span>Completely opt-in: switch the overlay toggle off anytime to pause background wandering.</span></li>
+          </ul>
+        </div>
+        <div class="phone-overlay-preview" aria-label="Animated preview of pet roaming over Android browser">
+          <div class="mock-chrome-bar">
+            <span>Browser · Home Screen</span>
+            <span>Overlay Active</span>
+          </div>
+          <div class="mock-app-cards" aria-hidden="true">
+            <div class="mock-tile">Notes<span></span></div>
+            <div class="mock-tile">Browser<span></span></div>
+            <div class="mock-tile">Messages<span></span></div>
+          </div>
+          <div class="floating-roamer" id="overlay-roamer" aria-hidden="true">
+            <svg id="overlay-roamer-svg" viewBox="0 0 200 200" width="104" height="104"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pets" aria-labelledby="pets-h">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__kicker">All 20 Unlocked</span>
+        <h2 id="pets-h">10 illustrated cats &amp; 10 dogs, ready from day one.</h2>
+        <p class="section__sub">Click any breed below to preview them live in the phone screen above—or switch species anytime inside the app.</p>
+      </div>
+      <div class="species-tabs" role="tablist" aria-label="Filter breeds by species">
+        <button type="button" class="species-tab is-active" id="tab-cats" role="tab" aria-selected="true">10 Cats</button>
+        <button type="button" class="species-tab" id="tab-dogs" role="tab" aria-selected="false">10 Dogs</button>
+      </div>
+      <div class="breed-grid" id="breed-grid" role="region" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="setup-guide" aria-labelledby="setup-h">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__kicker">First-Time Setup Guide</span>
+        <h2 id="setup-h">How to set up Mewnest after first installation.</h2>
+        <p class="section__sub">Four quick steps after installing the APK so onboarding, care alerts, and background screen roaming work smoothly.</p>
+      </div>
+
+      <div class="setup-grid">
+        <article class="setup-card">
+          <div class="setup-card__head">
+            <span class="step-badge">01</span>
+            <h3>Install the release APK</h3>
+          </div>
+          <p>When installing Mewnest from a GitHub Release APK instead of Google Play, Android asks you once to trust your browser or file manager.</p>
+          <ol class="setup-steps">
+            <li>Tap the downloaded <strong>Mewnest APK</strong> inside Files or your browser downloads.</li>
+            <li>If Android shows a security prompt, tap <strong>Settings</strong>.</li>
+            <li>Switch on <strong>Allow from this source</strong>, go back once, and tap <strong>Install</strong>.</li>
+          </ol>
+          <div class="android-mock-box" aria-hidden="true">
+            <div class="android-mock-row">
+              <span>Allow from this source</span>
+              <span class="mock-toggle"></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="setup-card">
+          <div class="setup-card__head">
+            <span class="step-badge">02</span>
+            <h3>Pick your pet in 3-step onboarding</h3>
+          </div>
+          <p>Open Mewnest for the first time to meet your companion and learn the controls before entering the playground.</p>
+          <ol class="setup-steps">
+            <li>Tap <strong>10 Cats</strong> or <strong>10 Dogs</strong> and browse breeds using <strong>&lt;</strong> and <strong>&gt;</strong>.</li>
+            <li>Give your companion a custom name (up to 20 characters).</li>
+            <li>Swipe through the quick feed and play tips, then tap <strong>Let’s Play</strong>.</li>
+          </ol>
+          <div class="android-mock-box" aria-hidden="true">
+            <div class="android-mock-row">
+              <span>Welcome to Mewnest (1 / 3)</span>
+              <span class="mock-btn-pill">Pick breed</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="setup-card">
+          <div class="setup-card__head">
+            <span class="step-badge">03</span>
+            <h3>Feed once to unlock care reminders</h3>
+          </div>
+          <p>On Android 13 and newer, Mewnest waits until you feed your pet for the first time before asking for notification permission.</p>
+          <ol class="setup-steps">
+            <li>Tap <strong>Feed</strong> at the bottom and drop Treat, Kibble, or Fish onto your pet.</li>
+            <li>When <strong>Care reminders for &lt;Pet&gt;</strong> pops up, tap <strong>Allow</strong>.</li>
+            <li>Alerts arrive at most once every 4 hours and stay silent during sleep and quiet hours (22:00–08:00).</li>
+          </ol>
+          <div class="android-mock-box" aria-hidden="true">
+            <div class="android-mock-row">
+              <span>Care reminders for Meow</span>
+              <span class="mock-btn-pill">Allow</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="setup-card">
+          <div class="setup-card__head">
+            <span class="step-badge">04</span>
+            <h3>Turn on Display pet in background</h3>
+          </div>
+          <p>Want your cat or dog walking on top of other apps like Chrome or Messages? Enable the floating pet switch inside Mewnest Settings.</p>
+          <ol class="setup-steps">
+            <li>Tap <strong>Settings</strong> at the top-right of Mewnest.</li>
+            <li>Toggle on <strong>Display pet in background</strong> and tap <strong>Open Settings</strong>.</li>
+            <li>Turn on <strong>Allow display over other apps</strong>, return to Mewnest, then press Home.</li>
+          </ol>
+          <div class="android-mock-box" aria-hidden="true">
+            <div class="android-mock-row">
+              <span><strong>Display pet in background</strong></span>
+              <span class="mock-toggle"></span>
+            </div>
+            <div class="android-mock-row">
+              <span>Allow display over other apps</span>
+              <span class="mock-btn-pill">Enabled</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="care" aria-labelledby="care-h">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__kicker">Everyday Care</span>
+        <h2 id="care-h">Everything your pet does inside the app.</h2>
+        <p class="section__sub">Stats gently tick down in real time—even when Mewnest is closed—and always stop at a safe floor of 10 so your pet never disappears.</p>
+      </div>
+
+      <div class="care-grid">
+        <article class="care-tile">
+          <span class="care-tile__tag">Feed</span>
+          <h3>Three snacks &amp; meals</h3>
+          <p>Drag Treat (+15), Kibble (+25), or Fish (+40) onto the play-mat and watch crumbs fly while your pet chews.</p>
+        </article>
+        <article class="care-tile">
+          <span class="care-tile__tag">Play</span>
+          <h3>Pet &amp; flick the ball</h3>
+          <p>Stroke your pet for hearts (+5 happiness) or flick the ball across the meadow for them to chase back (+15).</p>
+        </article>
+        <article class="care-tile">
+          <span class="care-tile__tag">Clean</span>
+          <h3>Sponge bubble scrub</h3>
+          <p>Drag the sponge over muddy paws to float soap bubbles and restore +40 cleanliness.</p>
+        </article>
+        <article class="care-tile">
+          <span class="care-tile__tag">Rest</span>
+          <h3>Day garden &amp; night nap</h3>
+          <p>The background shifts from sunny meadow to starry night automatically, or tap Sleep anytime to recharge energy.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div>
+        <h2>Ready to welcome your Android pet?</h2>
+        <p>Install the APK, name your cat or dog, and turn on overlay roaming in Settings.</p>
+      </div>
+      <a class="btn btn--primary" href="#setup-guide">Review 4-step setup</a>
+    </div>
+    <div class="footer__bottom">
+      <span>Mewnest for Android · Free &amp; offline · com.mewnest.pet</span>
+      <nav class="footer__links" aria-label="Footer navigation">
+        <a href="#overlay">Screen Roaming</a>
+        <a href="#pets">20 Pets</a>
+        <a href="#setup-guide">Setup Guide</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script src="vendor/lenis.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

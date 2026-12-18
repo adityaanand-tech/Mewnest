@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<title>Mewnest Privacy Policy</title>
+<meta name="description" content="Mewnest stores your virtual pet locally with zero internet permissions, analytics, or external servers.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="mewnest-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="brand" href="index.html">
+      <span class="brand__icon" aria-hidden="true"><img src="favicon.svg" alt="" width="30" height="30"></span>
+      <span>Mewnest</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#pets">20 Pets</a>
+      <a href="index.html#overlay">Screen Roaming</a>
+      <a href="index.html#setup-guide">Setup Guide</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+    </nav>
+    <div class="topbar__actions">
+      <a class="btn btn--primary topbar__cta" href="index.html#setup-guide">Setup after install</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="section">
+  <div class="container">
+    <div class="section__head">
+      <span class="section__kicker">Privacy</span>
+      <h1>Local to your Android phone</h1>
+      <p class="section__sub">Mewnest has no accounts, no ads, and no network code.</p>
+    </div>
+    <div class="setup-grid">
+      <article class="setup-card">
+        <h3>Zero internet permissions</h3>
+        <p>The Android manifest never requests internet access. Nothing leaves your phone, and there is no third-party analytics SDK inside the APK.</p>
+      </article>
+      <article class="setup-card">
+        <h3>Local save data</h3>
+        <p>Your pet’s breed, custom name, four care stats, and quiet-hour settings are stored only inside the local Room database on Android.</p>
+      </article>
+      <article class="setup-card">
+        <h3>Optional care reminders</h3>
+        <p>On Android 13+, notifications are requested only after you feed your pet once. You can toggle reminders off anytime in Settings.</p>
+      </article>
+      <article class="setup-card">
+        <h3>Optional screen overlay</h3>
+        <p>Display over other apps runs only while enabled in Settings so your cat or dog can walk across your screen when Mewnest is minimized.</p>
+      </article>
+    </div>
+  </div>
+</main>
+</body>
+</html>
