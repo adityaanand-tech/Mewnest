@@ -71,7 +71,7 @@ Want to inspect the code or build an APK yourself?
 .\gradlew.bat assembleRelease
 ```
 
-> **Note for releasing signed APKs on GitHub:** Sign `app-release-unsigned.apk` with your release keystore via `apksigner` (or Android Studio **Build → Generate Signed Bundle / APK**) before attaching it to a GitHub Release so every regular Android user can install updates smoothly.
+> **Automated GitHub Releases (`.github/workflows/release.yml`):** Pushing any `v*` tag (or running **Actions → Release APK → Run workflow**) runs unit tests, Lint, builds the APK, signs it when repository secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) are set, and publishes `Mewnest-<tag>.apk` + `.sha256` to GitHub Releases.
 
 ### Project Structure
 
