@@ -71,7 +71,7 @@ Want to inspect the code or build an APK yourself?
 .\gradlew.bat assembleRelease
 ```
 
-> **Automated GitHub Releases (`.github/workflows/release.yml`):** Pushing any `v*` tag (or running **Actions → Release APK → Run workflow**) runs unit tests, Lint, builds the APK, signs it when repository secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) are set, and publishes `Mewnest-<tag>.apk` + `.sha256` to GitHub Releases.
+> **Automated GitHub Releases (`.github/workflows/release.yml`):** Pushing any `v*` tag (or running **Actions → Release APK → Run workflow**) runs unit tests, Lint, builds the minified `assembleRelease` APK, signs it via `apksigner` (using `RELEASE_KEYSTORE_*` secrets when configured, or an ephemeral RSA-2048 release cert otherwise), and publishes `Mewnest-<tag>.apk` + `.sha256` to GitHub Releases.
 
 ### Project Structure
 

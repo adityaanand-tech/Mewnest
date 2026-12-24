@@ -38,7 +38,7 @@ jobs:
       - name: Run unit tests and Android Lint
         run: ./gradlew testDebugUnitTest lintDebug --no-daemon
 
-      - name: Determine release tag and signing secrets
+      - name: Determine release tag and signing mode
         id: meta
         env:
           INPUT_TAG: ${{ inputs.tag_name }}
@@ -50,14 +50,12 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          if [ "$HAS_RELEASE_KEYSTORE" != "true" ]; then
-            echo "::error::Missing signing secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD). Refusing to publish a debug-signed APK because Android/Play Protect flags debug certificates."
-            exit 1
-          fi
+          echo "has_keystore=${HAS_RELEASE_KEYSTORE}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and sign release APK
+      - name: Build and sign minified release APK
         env:
           TAG: ${{ steps.meta.outputs.tag }}
+          HAS_KEYSTORE: ${{ steps.meta.outputs.has_keystore }}
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
@@ -69,15 +67,34 @@ jobs:
           ALIGNED_APK="$RUNNER_TEMP/mewnest-aligned.apk"
           OUT_DIR="release-out"
           mkdir -p "$OUT_DIR"
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
+
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
+            SIGN_ALIAS="$KEY_ALIAS"
+            export SIGN_STORE_PASS="$STORE_PASS"
+            export SIGN_KEY_PASS="$KEY_PASS"
+          else
+            echo "::notice::RELEASE_KEYSTORE_* secrets not set; signing minified release APK with an ephemeral RSA-2048 CI release certificate. Add RELEASE_KEYSTORE_* secrets for consistent update signatures across versions."
+            EPHEMERAL_PASS=$(openssl rand -hex 16)
+            SIGN_ALIAS="mewnest-ci"
+            export SIGN_STORE_PASS="$EPHEMERAL_PASS"
+            export SIGN_KEY_PASS="$EPHEMERAL_PASS"
+            keytool -genkeypair -keystore "$KEYSTORE_FILE" \
+              -alias "$SIGN_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "$SIGN_STORE_PASS" \
+              -keypass "$SIGN_KEY_PASS" \
+              -dname "CN=Mewnest, O=Mewnest, C=US"
+          fi
+
           "$BUILD_TOOLS_DIR/zipalign" -f -p 4 \
             "app/build/outputs/apk/release/app-release-unsigned.apk" \
             "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" sign \
             --ks "$KEYSTORE_FILE" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass "env:STORE_PASS" \
-            --key-pass "env:KEY_PASS" \
+            --ks-key-alias "$SIGN_ALIAS" \
+            --ks-pass "env:SIGN_STORE_PASS" \
+            --key-pass "env:SIGN_KEY_PASS" \
             --out "$OUT_DIR/Mewnest-${TAG}.apk" \
             "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$OUT_DIR/Mewnest-${TAG}.apk"
