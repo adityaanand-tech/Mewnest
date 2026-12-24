@@ -38,11 +38,11 @@ jobs:
       - name: Run unit tests and Android Lint
         run: ./gradlew testDebugUnitTest lintDebug --no-daemon
 
-      - name: Determine release tag
+      - name: Determine release tag and signing secrets
         id: meta
         env:
           INPUT_TAG: ${{ inputs.tag_name }}
-          HAS_RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' }}
+          HAS_RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.RELEASE_KEYSTORE_PASSWORD != '' && secrets.RELEASE_KEY_ALIAS != '' && secrets.RELEASE_KEY_PASSWORD != '' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
@@ -50,10 +50,12 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "signed_release=${HAS_RELEASE_KEYSTORE}" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_RELEASE_KEYSTORE" != "true" ]; then
+            echo "::error::Missing signing secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD). Refusing to publish a debug-signed APK because Android/Play Protect flags debug certificates."
+            exit 1
+          fi
 
       - name: Build and sign release APK
-        if: steps.meta.outputs.signed_release == 'true'
         env:
           TAG: ${{ steps.meta.outputs.tag }}
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -80,17 +82,6 @@ jobs:
             "$ALIGNED_APK"
           "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$OUT_DIR/Mewnest-${TAG}.apk"
           rm -f "$KEYSTORE_FILE" "$ALIGNED_APK"
-          (cd "$OUT_DIR" && sha256sum "Mewnest-${TAG}.apk" > "Mewnest-${TAG}.apk.sha256")
-
-      - name: Build debug-signed fallback APK (when release secrets are unset)
-        if: steps.meta.outputs.signed_release != 'true'
-        env:
-          TAG: ${{ steps.meta.outputs.tag }}
-        run: |
-          ./gradlew assembleDebug --no-daemon
-          OUT_DIR="release-out"
-          mkdir -p "$OUT_DIR"
-          cp "app/build/outputs/apk/debug/app-debug.apk" "$OUT_DIR/Mewnest-${TAG}.apk"
           (cd "$OUT_DIR" && sha256sum "Mewnest-${TAG}.apk" > "Mewnest-${TAG}.apk.sha256")
 
       - name: Publish GitHub Release

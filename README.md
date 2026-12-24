@@ -17,7 +17,7 @@
 ## Download & Install on Android
 
 1. **Download the APK:** Open [**GitHub Releases**](https://github.com/adityaanand-tech/Mewnest/releases/latest) on your Android phone and tap the latest `.apk` file under **Assets**.
-2. **Allow installation once:** Open the downloaded `.apk` from Chrome or your Files app. If Android asks about unknown apps, tap **Settings** → switch on **Allow from this source** → go back and tap **Install**.
+2. **Allow installation & Play Protect check:** Open the downloaded `.apk` from Chrome or your Files app. If Android asks about unknown apps, tap **Settings** → switch on **Allow from this source** → go back and tap **Install**. *(Because Mewnest is an independent release outside Google Play, Play Protect may show "Unrecognized developer" — tap **More details** → **Install anyway** only on signed releases verified against the `.sha256` checksum.)*
 3. **Open Mewnest:** Complete the quick 3-step welcome cards to pick your companion and start playing.
 
 ---
@@ -26,7 +26,7 @@
 
 1. **Choose from 20 cats & dogs:** Tap **10 Cats** or **10 Dogs**, cycle through breeds with `<` and `>`, give your pet a name (up to 20 characters), swipe the quick care tips, and tap **Let’s Play**.
 2. **Enable care reminders *(Android 13+)*:** Tap **Feed** at the bottom and drop a **Treat**, **Kibble**, or **Fish** onto your pet. Mewnest prompts **"Care reminders for &lt;Pet&gt;"** — tap **Allow** to get gentle reminders (max 1 every 4 hours, silent during sleep and `22:00–08:00` quiet hours).
-3. **Walk your pet over other apps *(Optional)*:** Open **Settings** (top-right) → enable **Display pet in background** → tap **Open Settings** → toggle on **Allow display over other apps**, then minimize Mewnest. Drag the floating pet anywhere on screen, or double-tap/tap the notification to return to the app.
+3. **Walk your pet over other apps *(Optional)*:** Open **Settings** (top-right) → enable **Display pet in background** → tap **Open Settings** → toggle on **Allow display over other apps**, then minimize Mewnest. *(On Android 13–15, if the toggle is greyed out as "Restricted setting", tap **Open App Info** in the prompt → tap the **⋮** menu at the top right → **Allow restricted settings**, then enable the toggle.)* Drag the floating pet anywhere on screen, or tap/return via notification.
 
 ---
 
@@ -52,7 +52,7 @@ Mewnest is built **100% offline**:
 
 - **Zero network access:** The Android manifest declares no `INTERNET` permission and bundles no analytics or ad SDKs.
 - **No external backups:** `allowBackup="false"` with explicit Android 12+ data-extraction exclusions keeps local Room save data (`mewnest.db`) on-device.
-- **Overlay safety:** Foreground activities enable `setHideOverlayWindows(true)` on Android 12+ to guard prompts and settings against third-party screen overlays.
+- **Minimal permissions:** Requests only optional `POST_NOTIFICATIONS`, `SYSTEM_ALERT_WINDOW`, and `FOREGROUND_SERVICE_SPECIAL_USE` when enabled by you — zero background location, contacts, storage, or overlay-hiding permissions.
 
 ---
 

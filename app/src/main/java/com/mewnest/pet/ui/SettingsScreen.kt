@@ -225,9 +225,37 @@ fun SettingsScreen(
             onDismissRequest = { showOverlayPermissionDialog = false },
             title = { Text(text = "Allow display over other apps") },
             text = {
-                Text(
-                    text = "To show $petName roaming on screen while Mewnest is in the background, allow \"Display over other apps\" in Android settings."
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "To show $petName roaming on screen while Mewnest is in the background, allow \"Display over other apps\" in Android settings."
+                    )
+                    Text(
+                        text = "On Android 13+, if that switch says \"Restricted setting\", open App Info, tap the top-right menu (⋮), and tap \"Allow restricted settings\" first.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f)
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            val appInfoIntent = Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:${context.packageName}")
+                            )
+                            try {
+                                awaitingOverlayGrant = true
+                                showOverlayPermissionDialog = false
+                                context.startActivity(appInfoIntent)
+                            } catch (_: ActivityNotFoundException) {
+                                awaitingOverlayGrant = false
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .semantics { contentDescription = "Open Mewnest App Info to allow restricted settings" }
+                    ) {
+                        Text(text = "Open App Info (Android 13+ Restricted Setting)")
+                    }
+                }
             },
             confirmButton = {
                 TextButton(
