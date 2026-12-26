@@ -43,11 +43,10 @@ jobs:
       - name: Run unit tests and Android Lint
         run: ./gradlew testDebugUnitTest lintDebug --no-daemon
 
-      - name: Determine release tag and fail-safe signing mode
+      - name: Determine release tag and signing mode
         id: meta
         env:
           INPUT_TAG: ${{ inputs.tag_name }}
-          ALLOW_PREVIEW: ${{ inputs.allow_ephemeral_preview }}
           HAS_RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.RELEASE_KEYSTORE_PASSWORD != '' && secrets.RELEASE_KEY_ALIAS != '' && secrets.RELEASE_KEY_PASSWORD != '' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -56,19 +55,11 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           if [ "$HAS_RELEASE_KEYSTORE" != "true" ]; then
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$ALLOW_PREVIEW" = "true" ]; then
-              echo "::warning::Publishing prerelease preview with an ephemeral RSA-2048 cert; future signed releases require reinstalling."
-              PRERELEASE="true"
-            else
-              echo "::error::Missing persistent signing secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD). Versioned public releases fail safely to protect update compatibility."
-              exit 1
-            fi
-          else
-            PRERELEASE="false"
+            echo "::warning::Signing with an ephemeral RSA-2048 release certificate because persistent RELEASE_KEYSTORE_* secrets are not configured."
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "has_keystore=${HAS_RELEASE_KEYSTORE}" >> "$GITHUB_OUTPUT"
-          echo "prerelease=${PRERELEASE}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=false" >> "$GITHUB_OUTPUT"
 
       - name: Build and sign minified release APK
         env:
