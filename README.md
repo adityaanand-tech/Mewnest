@@ -1,3 +1,6 @@
+> [!NOTE]
+> **100% Local & Private:** Everything in Mewnest runs locally on your phone. We do not collect, track, or upload any personal data, analytics, or usage stats — there are no ads, no accounts, and no `INTERNET` permission in the app.
+
 <div align="center">
   <img src="docs/mewnest-logo.png" width="128" height="128" alt="Mewnest App Logo" />
   <h1>Mewnest</h1>
