@@ -7,9 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Release tag name (e.g. v1.0.1)"
+        description: "Release tag name (e.g. v1.0.2)"
         required: true
-        default: "v1.0.1"
+        default: "v1.0.2"
+      allow_ephemeral_preview:
+        description: "Allow ephemeral CI preview signing when persistent secrets are unset (prerelease only)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -38,10 +43,11 @@ jobs:
       - name: Run unit tests and Android Lint
         run: ./gradlew testDebugUnitTest lintDebug --no-daemon
 
-      - name: Determine release tag and signing mode
+      - name: Determine release tag and fail-safe signing mode
         id: meta
         env:
           INPUT_TAG: ${{ inputs.tag_name }}
+          ALLOW_PREVIEW: ${{ inputs.allow_ephemeral_preview }}
           HAS_RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.RELEASE_KEYSTORE_PASSWORD != '' && secrets.RELEASE_KEY_ALIAS != '' && secrets.RELEASE_KEY_PASSWORD != '' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -49,8 +55,20 @@ jobs:
           else
             TAG="${GITHUB_REF_NAME}"
           fi
+          if [ "$HAS_RELEASE_KEYSTORE" != "true" ]; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$ALLOW_PREVIEW" = "true" ]; then
+              echo "::warning::Publishing prerelease preview with an ephemeral RSA-2048 cert; future signed releases require reinstalling."
+              PRERELEASE="true"
+            else
+              echo "::error::Missing persistent signing secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD). Versioned public releases fail safely to protect update compatibility."
+              exit 1
+            fi
+          else
+            PRERELEASE="false"
+          fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "has_keystore=${HAS_RELEASE_KEYSTORE}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=${PRERELEASE}" >> "$GITHUB_OUTPUT"
 
       - name: Build and sign minified release APK
         env:
@@ -74,9 +92,8 @@ jobs:
             export SIGN_STORE_PASS="$STORE_PASS"
             export SIGN_KEY_PASS="$KEY_PASS"
           else
-            echo "::notice::RELEASE_KEYSTORE_* secrets not set; signing minified release APK with an ephemeral RSA-2048 CI release certificate. Add RELEASE_KEYSTORE_* secrets for consistent update signatures across versions."
             EPHEMERAL_PASS=$(openssl rand -hex 16)
-            SIGN_ALIAS="mewnest-ci"
+            SIGN_ALIAS="mewnest-preview"
             export SIGN_STORE_PASS="$EPHEMERAL_PASS"
             export SIGN_KEY_PASS="$EPHEMERAL_PASS"
             keytool -genkeypair -keystore "$KEYSTORE_FILE" \
@@ -84,7 +101,7 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 3650 \
               -storepass "$SIGN_STORE_PASS" \
               -keypass "$SIGN_KEY_PASS" \
-              -dname "CN=Mewnest, O=Mewnest, C=US"
+              -dname "CN=Mewnest Preview, O=Mewnest, C=US"
           fi
 
           "$BUILD_TOOLS_DIR/zipalign" -f -p 4 \
@@ -106,6 +123,7 @@ jobs:
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: Mewnest ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
           generate_release_notes: true
           files: |
             release-out/Mewnest-${{ steps.meta.outputs.tag }}.apk

@@ -7,6 +7,7 @@ import com.mewnest.pet.data.AppDatabase
 import com.mewnest.pet.data.PetRepository
 import com.mewnest.pet.work.Notifications
 import com.mewnest.pet.work.ReminderScheduler
+import kotlinx.coroutines.CompletableDeferred
 import java.time.Clock
 
 /**
@@ -29,7 +30,7 @@ class PetApp : Application() {
 }
 
 /**
- * Manual constructor-injection container for Mewnest.
+ * Manual constructor-injection container and session handoff coordinator for Mewnest.
  */
 class AppContainer(
     context: Context,
@@ -45,4 +46,20 @@ class AppContainer(
         )
     }
     val soundManager: SoundManager by lazy { SoundManager(appContext) }
+
+    @Volatile
+    private var activeOverlayFlush: CompletableDeferred<Unit>? = null
+
+    fun markOverlayRunning() {
+        activeOverlayFlush = CompletableDeferred()
+    }
+
+    fun markOverlayStopped() {
+        activeOverlayFlush?.complete(Unit)
+        activeOverlayFlush = null
+    }
+
+    suspend fun awaitOverlayStoppedIfActive() {
+        activeOverlayFlush?.await()
+    }
 }

@@ -63,7 +63,13 @@ class RoomPersistenceTest {
                     "CREATE TABLE settings (id INTEGER NOT NULL PRIMARY KEY, soundOn INTEGER NOT NULL, notificationsOn INTEGER NOT NULL, quietHoursStart INTEGER NOT NULL, quietHoursEnd INTEGER NOT NULL, onboardingDone INTEGER NOT NULL)"
                 )
                 db.execSQL(
+                    "CREATE TABLE pet (id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL, species TEXT NOT NULL, skinId TEXT NOT NULL, hunger REAL NOT NULL, happiness REAL NOT NULL, energy REAL NOT NULL, cleanliness REAL NOT NULL, isSleeping INTEGER NOT NULL, lastUpdated INTEGER NOT NULL, createdAt INTEGER NOT NULL)"
+                )
+                db.execSQL(
                     "INSERT INTO settings VALUES (1, 0, 1, 21, 7, 1)"
+                )
+                db.execSQL(
+                    "INSERT INTO pet VALUES (1, 'Mew', 'cat', 'cat_tabby_ginger', 80.0, 80.0, 80.0, 80.0, 0, 1000, 1000)"
                 )
             }
 
@@ -78,6 +84,7 @@ class RoomPersistenceTest {
         try {
             AppDatabase.MIGRATION_1_2.migrate(db)
             AppDatabase.MIGRATION_2_3.migrate(db)
+            AppDatabase.MIGRATION_3_4.migrate(db)
 
             db.query("SELECT soundOn, notificationsOn, quietHoursStart, quietHoursEnd, onboardingDone, lastReminderSentAt, hasPromptedNotificationPermission, overlayEnabled FROM settings WHERE id = 1")
                 .use { cursor ->
@@ -91,6 +98,11 @@ class RoomPersistenceTest {
                     assertEquals(0, cursor.getInt(6))
                     assertFalse(cursor.getInt(7) != 0)
                 }
+
+            db.query("SELECT bondPoints FROM pet WHERE id = 1").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
         } finally {
             db.close()
             helper.close()

@@ -1,6 +1,7 @@
 package com.mewnest.pet.data
 
 import com.mewnest.pet.game.GameBalance
+import com.mewnest.pet.game.PetStats
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -176,5 +177,50 @@ class PetRepositoryTest {
         assertEquals("dog_corgi", updated.skinId)
         assertEquals("dog", updated.species)
         assertEquals("dog_corgi", dao.storedPet?.skinId)
+    }
+
+    @Test
+    fun savePetMergesLatestPresetAndMaxBondAgainstStaleSnapshots() = runTest {
+        val clock = FakeClock(currentMillis = 1_700_000_000_000L)
+        val dao = FakePetDao()
+        val repo = PetRepository(dao, clock)
+        val staleViewModelSnapshot = repo.loadOrCreatePet()
+
+        // Overlay updates preset and earns higher bondPoints concurrently
+        val newerOverlayRow = repo.selectPetPreset(skinId = "cat_siamese", species = "cat")
+        repo.savePet(
+            current = newerOverlayRow,
+            stats = PetStats(hunger = 95f, happiness = 95f, energy = 90f, cleanliness = 90f),
+            isSleeping = false,
+            bondPoints = 32
+        )
+
+        // Foreground flush using an older entity snapshot must preserve newer skinId and higher bondPoints
+        val merged = repo.savePet(
+            current = staleViewModelSnapshot,
+            stats = PetStats(hunger = 70f, happiness = 88f, energy = 80f, cleanliness = 85f),
+            isSleeping = true,
+            bondPoints = 10
+        )
+
+        assertEquals("cat_siamese", merged.skinId)
+        assertEquals(32, merged.bondPoints)
+        assertEquals(true, merged.isSleeping)
+        assertEquals(70f, merged.hunger, 0.001f)
+    }
+
+    @Test
+    fun renamePetSanitizesAndPersistsName() = runTest {
+        val clock = FakeClock(currentMillis = 1_700_000_000_000L)
+        val dao = FakePetDao()
+        val repo = PetRepository(dao, clock)
+        repo.selectPetPreset(skinId = "dog_shiba", species = "dog")
+
+        val renamed = repo.renamePet("  Mochi \n Star  ")
+        assertEquals("Mochi Star", renamed.name)
+        assertEquals("Mochi Star", dao.storedPet?.name)
+
+        val fallback = repo.renamePet("   ")
+        assertEquals("Biscuit", fallback.name)
     }
 }

@@ -166,6 +166,10 @@ private fun DrawScope.drawPetLayers(
             drawPetPart(PetPartCatalog.cheeks, palette, pathCache, alpha = cheeksAlpha)
         }
 
+        if (preset.species == PetSpecies.CAT) {
+            drawPetPart(PetPartCatalog.catWhiskers, palette, pathCache)
+        }
+
         val nosePart = if (preset.species == PetSpecies.DOG) PetPartCatalog.noseDog else PetPartCatalog.nose
         drawPetPart(nosePart, palette, pathCache)
         drawPetPart(eyesForMood(mood, pose.isBlinking), palette, pathCache)

@@ -1,36 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512" stroke-linecap="round" stroke-linejoin="round">
   <defs>
+    <linearGradient id="brandBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF8A65" />
+      <stop offset="55%" stop-color="#FFA96B" />
+      <stop offset="100%" stop-color="#FFD07B" />
+    </linearGradient>
     <clipPath id="mewnest-squircle">
       <rect x="2" y="2" width="104" height="104" rx="24" />
     </clipPath>
   </defs>
   <g clip-path="url(#mewnest-squircle)">
-    <rect x="0" y="0" width="108" height="108" fill="#FFF6E3" />
-    <path d="M0,0h108v52Q54,36 0,52z" fill="#FFE5CC" />
-    <path d="M54,18A34,34 0 1,0 54,86A34,34 0 1,0 54,18z" fill="#FFFDF7" fill-opacity="0.65" />
-    <path d="M0,70Q28,62 56,69Q82,75 108,67L108,108L0,108z" fill="#BAE09B" />
-    <path d="M0,77Q34,71 66,78Q88,83 108,76L108,108L0,108z" fill="#D2ECC0" />
-    <path d="M37,81 A17,3.5 0 1,0 71,81 A17,3.5 0 1,0 37,81 Z" fill="#2D2A32" fill-opacity="0.16" />
-    <path d="M62,73 C73,74 81,68 82,57 C82.5,52 77,50.5 75.5,55.5 C74,62 69,67 61,68.5 Z" fill="#F4B183" stroke="#2D2A32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M43,63 C43,58 47,56.5 54,56.5 C61,56.5 65,58 65,63 L67,74 C67.5,79 62.5,81 54,81 C45.5,81 40.5,79 41,74 Z" fill="#F4B183" stroke="#2D2A32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M47,70 A7,8.5 0 1,0 61,70 A7,8.5 0 1,0 47,70 Z" fill="#FFFFFF" />
-    <path d="M44,61.8 Q54,66 64,61.8" fill="none" stroke="#FF5A5F" stroke-width="2.6" stroke-linecap="round" />
-    <path d="M51.5,65.2 A2.5,2.5 0 1,0 56.5,65.2 A2.5,2.5 0 1,0 51.5,65.2 Z" fill="#FFD166" stroke="#2D2A32" stroke-width="1.4" />
-    <path d="M43.5,62.5 C39,65 37.5,71 39.5,75 C41,77.2 44,76 44.8,72.5 Z M64.5,62.5 C69,65 70.5,71 68.5,75 C67,77.2 64,76 63.2,72.5 Z" fill="#F4B183" stroke="#2D2A32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M31.5,41 C28.5,31.5 30,22 34.2,20.8 C38.8,19.5 44.5,25.5 47.8,32 Z M76.5,41 C79.5,31.5 78,22 73.8,20.8 C69.2,19.5 63.5,25.5 60.2,32 Z" fill="#F4B183" stroke="#2D2A32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M33.8,37.2 C32.4,31 33.4,25.2 35.6,24.4 C38.4,23.8 42,27.8 44.2,32.5 Z M74.2,37.2 C75.6,31 74.6,25.2 72.4,24.4 C69.6,23.8 66,27.8 63.8,32.5 Z" fill="#F29CA3" fill-opacity="0.72" />
-    <path d="M29,48.5 C29,35.5 39,29.5 54,29.5 C69,29.5 79,35.5 79,48.5 C79,57.5 70.8,63 54,63 C37.2,63 29,57.5 29,48.5 Z" fill="#F4B183" stroke="#2D2A32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M38.5,35.8 Q54,31 69.5,35.8 Q54,33.2 38.5,35.8 Z" fill="#FFFFFF" fill-opacity="0.28" />
-    <path d="M50.5,31.2 L50.5,36.5 M54,30.2 L54,37.5 M57.5,31.2 L57.5,36.5 M31,46.5 L36.5,48 M32,50.5 L37,51 M77,46.5 L71.5,48 M76,50.5 L71,51" fill="none" stroke="#D97B48" stroke-width="1.8" stroke-linecap="round" />
-    <path d="M45,54.5 C45,50.8 49.5,49.5 54,50.8 C58.5,49.5 63,50.8 63,54.5 C63,58.5 58.5,60.2 54,59 C49.5,60.2 45,58.5 45,54.5 Z" fill="#FFFFFF" />
-    <path d="M32.5,52.5 A3.8,2 0 1,0 40.1,52.5 A3.8,2 0 1,0 32.5,52.5 Z M67.9,52.5 A3.8,2 0 1,0 75.5,52.5 A3.8,2 0 1,0 67.9,52.5 Z" fill="#F29CA3" fill-opacity="0.78" />
-    <path d="M39.5,45.8 A4,4.7 0 1,0 47.5,45.8 A4,4.7 0 1,0 39.5,45.8 Z M60.5,45.8 A4,4.7 0 1,0 68.5,45.8 A4,4.7 0 1,0 60.5,45.8 Z" fill="#2D2A32" />
-    <path d="M40.4,47.2 A3.1,3.1 0 0,0 46.6,47.2 A3.1,1.8 0 0,1 40.4,47.2 Z M61.4,47.2 A3.1,3.1 0 0,0 67.6,47.2 A3.1,1.8 0 0,1 61.4,47.2 Z" fill="#4B7A47" />
-    <path d="M40.4,43.6 A1.45,1.6 0 1,0 43.3,43.6 A1.45,1.6 0 1,0 40.4,43.6 Z M61.4,43.6 A1.45,1.6 0 1,0 64.3,43.6 A1.45,1.6 0 1,0 61.4,43.6 Z M44.4,47.6 A0.7,0.7 0 1,0 45.8,47.6 A0.7,0.7 0 1,0 44.4,47.6 Z M65.4,47.6 A0.7,0.7 0 1,0 66.8,47.6 A0.7,0.7 0 1,0 65.4,47.6 Z" fill="#FFFFFF" />
-    <path d="M52.2,51.2 Q54,50.3 55.8,51.2 Q54.9,53 54,53 Q53.1,53 52.2,51.2 Z" fill="#F28B96" />
-    <path d="M52.9,51 A0.55,0.4 0 1,0 54,51 A0.55,0.4 0 1,0 52.9,51 Z" fill="#FFFFFF" />
-    <path d="M49.2,54.4 Q51.8,58 54,54.4 Q56.2,58 58.8,54.4" fill="none" stroke="#2D2A32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M81,31 C76.8,28 76,24.6 78,22.9 C79.3,21.6 80.6,22.5 81,23.8 C81.4,22.5 82.7,21.6 84,22.9 C86,24.6 85.2,28 81,31 Z" fill="#FF5A5F" stroke="#2D2A32" stroke-width="1.2" />
+    <!-- Bold vibrant coral-to-amber app logo backdrop -->
+    <rect x="0" y="0" width="108" height="108" fill="url(#brandBg)" />
+    <!-- Subtle sunlit halo circle for logo focal framing -->
+    <circle cx="54" cy="52" r="35" fill="#FFFDF9" fill-opacity="0.22" />
+    <circle cx="54" cy="53" r="27" fill="#FFFDF9" fill-opacity="0.18" />
+
+    <!-- Sleek, minimalist vector Mewnest emblem centered in 66dp safe zone -->
+    <g transform="translate(54, 54) scale(0.84) translate(-54, -52)">
+      <!-- Subtle ground pill shadow -->
+      <ellipse cx="54" cy="81" rx="20" ry="3.2" fill="#2D1E18" fill-opacity="0.18" />
+
+      <!-- Cozy sleek curled tail -->
+      <path d="M67,67 C79,66 84,56 81,48 C79,44 74.5,45 74,49.5 C73.5,54.5 70.5,58.5 65,61 Z"
+            fill="#FFFDF9" stroke="#2D1E18" stroke-width="2.8" />
+
+      <!-- Clean chibi cat ears -->
+      <path d="M33,42 C30,30.5 32,22.5 36.8,21.8 C41.6,21.2 46,27.5 48.5,33.5 Z
+               M75,42 C78,30.5 76,22.5 71.2,21.8 C66.4,21.2 62,27.5 59.5,33.5 Z"
+            fill="#FFFDF9" stroke="#2D1E18" stroke-width="2.8" />
+      <path d="M35.5,38 C34.2,32 35.2,26.8 37.6,26.2 C40.2,25.6 43.2,29.2 45,33.8 Z
+               M72.5,38 C73.8,32 72.8,26.8 70.4,26.2 C67.8,25.6 64.8,29.2 63,33.8 Z"
+            fill="#FF9AA2" />
+
+      <!-- Plump snow-cream cat head -->
+      <path d="M30,48 C30,34.5 40,29 54,29 C68,29 78,34.5 78,48 C78,58.5 69.5,63.5 54,63.5 C38.5,63.5 30,58.5 30,48 Z"
+            fill="#FFFDF9" stroke="#2D1E18" stroke-width="2.8" />
+
+      <!-- Subtle soft cheek shading & forehead charm -->
+      <path d="M51,31 L51,35.5 M54,30.2 L54,36.5 M57,31 L57,35.5"
+            fill="none" stroke="#FFB27D" stroke-width="2.2" />
+
+      <!-- Rosy pastel cheeks -->
+      <ellipse cx="37.5" cy="52" rx="4.0" ry="2.2" fill="#FF9AA2" fill-opacity="0.85" />
+      <ellipse cx="70.5" cy="52" rx="4.0" ry="2.2" fill="#FF9AA2" fill-opacity="0.85" />
+
+      <!-- Crisp, iconic starry kawaii eyes -->
+      <circle cx="43.5" cy="45.5" r="4.5" fill="#2D1E18" />
+      <circle cx="64.5" cy="45.5" r="4.5" fill="#2D1E18" />
+      <circle cx="42.1" cy="43.7" r="1.75" fill="#FFFFFF" />
+      <circle cx="63.1" cy="43.7" r="1.75" fill="#FFFFFF" />
+      <circle cx="45.1" cy="47.2" r="0.85" fill="#FFFFFF" />
+      <circle cx="66.1" cy="47.2" r="0.85" fill="#FFFFFF" />
+
+      <!-- Minimalist nose & joyful smile -->
+      <path d="M52,50.2 Q54,49.2 56,50.2 Q55,52.2 54,52.2 Q53,52.2 52,50.2 Z" fill="#FF758F" />
+      <path d="M49,54 Q51.5,57.5 54,54 Q56.5,57.5 59,54" fill="none" stroke="#2D1E18" stroke-width="2.1" />
+
+      <!-- Geometric 2-tone sunny nest bowl (zero noisy lines) -->
+      <path d="M32.5,63 L75.5,63 C74.5,73.8 66.8,79.8 54,79.8 C41.2,79.8 33.5,73.8 32.5,63 Z"
+            fill="#FFD166" stroke="#2D1E18" stroke-width="2.8" />
+      <path d="M35.5,69.5 Q54,76 72.5,69.5 C70.2,75.8 63.5,79.2 54,79.2 C44.5,79.2 37.8,75.8 35.5,69.5 Z"
+            fill="#F4A261" fill-opacity="0.55" />
+      <!-- Sleek nest top rim pill -->
+      <path d="M30.5,62.5 Q54,66.8 77.5,62.5 Q77.5,59 54,61 Q30.5,59 30.5,62.5 Z"
+            fill="#FFE28A" stroke="#2D1E18" stroke-width="2.5" />
+
+      <!-- Two clean pill paws resting on nest rim -->
+      <ellipse cx="42" cy="61.5" rx="4.2" ry="3.2" fill="#FFFDF9" stroke="#2D1E18" stroke-width="2.4" />
+      <ellipse cx="66" cy="61.5" rx="4.2" ry="3.2" fill="#FFFDF9" stroke="#2D1E18" stroke-width="2.4" />
+
+      <!-- Clean coral heart accent -->
+      <path d="M76.5,32.5 C73,29.8 72.2,26.8 74,25.2 C75.2,24.1 76.2,24.8 76.5,26 C76.8,24.8 77.8,24.1 79,25.2 C80.8,26.8 80,29.8 76.5,32.5 Z"
+            fill="#FF5D6C" stroke="#2D1E18" stroke-width="1.8" />
+    </g>
   </g>
-  <rect x="2" y="2" width="104" height="104" rx="24" fill="none" stroke="#2D2A32" stroke-opacity="0.1" stroke-width="1.2" />
 </svg>

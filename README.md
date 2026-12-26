@@ -9,7 +9,7 @@
     &nbsp;·&nbsp;
     <a href="docs/privacy.html"><strong>Offline Privacy Note</strong></a>
   </p>
-  <p>Android 8.0+ (API 26) · Targets Android 16 (API 36) · Zero Ads · Zero Internet Permissions</p>
+  <p>Android 8.0+ (API 26) · Targets Android 16 (API 36) · Zero Ads · Zero Internet Permissions · Built by <strong>Aditya Anand</strong></p>
 </div>
 
 ---
@@ -61,17 +61,17 @@ Mewnest is built **100% offline**:
 Want to inspect the code or build an APK yourself?
 
 ```powershell
-# Run all 41 unit tests
+# Run all 48 unit tests
 .\gradlew.bat testDebugUnitTest
 
 # Build debug APK (ready for local adb install)
 .\gradlew.bat assembleDebug
 
-# Build minified release APK (app/build/outputs/apk/release/app-release-unsigned.apk)
-.\gradlew.bat assembleRelease
+# Build minified release APK and Play Store App Bundle (.aab)
+.\gradlew.bat assembleRelease bundleRelease
 ```
 
-> **Automated GitHub Releases (`.github/workflows/release.yml`):** Pushing any `v*` tag (or running **Actions → Release APK → Run workflow**) runs unit tests, Lint, builds the minified `assembleRelease` APK, signs it via `apksigner` (using `RELEASE_KEYSTORE_*` secrets when configured, or an ephemeral RSA-2048 release cert otherwise), and publishes `Mewnest-<tag>.apk` + `.sha256` to GitHub Releases.
+> **Automated GitHub Releases (`.github/workflows/release.yml`):** Pushing any `v*` tag runs unit tests, Lint, builds the minified `assembleRelease` APK, signs it via `apksigner` using persistent `RELEASE_KEYSTORE_*` secrets (failing safely if missing on versioned tags so update compatibility is protected), and publishes `Mewnest-<tag>.apk` + `.sha256` to GitHub Releases.
 
 ### Project Structure
 

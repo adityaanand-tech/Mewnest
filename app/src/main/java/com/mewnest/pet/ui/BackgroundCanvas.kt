@@ -17,7 +17,9 @@ private class CachedBackgroundPaths {
     val hillsFront: Path = parser.parsePathString(BackgroundPaths.HILLS_FRONT).toPath()
     val fenceRails: Path = parser.parsePathString(BackgroundPaths.FENCE_RAILS).toPath()
     val fencePosts: Path = parser.parsePathString(BackgroundPaths.FENCE_POSTS).toPath()
+    val playMatRim: Path = parser.parsePathString(BackgroundPaths.PLAY_MAT_RIM).toPath()
     val playMat: Path = parser.parsePathString(BackgroundPaths.PLAY_MAT).toPath()
+    val meadowFlowers: Path = parser.parsePathString(BackgroundPaths.MEADOW_FLOWERS).toPath()
     val daySunHalo: Path = parser.parsePathString(BackgroundPaths.DAY_SUN_HALO).toPath()
     val daySun: Path = parser.parsePathString(BackgroundPaths.DAY_SUN).toPath()
     val dayClouds: Path = parser.parsePathString(BackgroundPaths.DAY_CLOUDS).toPath()
@@ -63,7 +65,9 @@ fun BackgroundCanvas(
                 drawPath(path = cached.fenceRails, color = BackgroundPaths.NightFence)
                 drawPath(path = cached.fencePosts, color = BackgroundPaths.NightFence)
                 drawPath(path = cached.hillsFront, color = BackgroundPaths.NightHillFront)
+                drawPath(path = cached.playMatRim, color = BackgroundPaths.NightFence)
                 drawPath(path = cached.playMat, color = BackgroundPaths.NightMat)
+                drawPath(path = cached.meadowFlowers, color = BackgroundPaths.NightMoon, alpha = 0.45f)
             } else {
                 drawPath(path = cached.daySunHalo, color = BackgroundPaths.DaySunHalo)
                 drawPath(path = cached.daySun, color = BackgroundPaths.DaySun)
@@ -72,6 +76,8 @@ fun BackgroundCanvas(
                 drawPath(path = cached.fenceRails, color = BackgroundPaths.DayFence)
                 drawPath(path = cached.fencePosts, color = BackgroundPaths.DayFencePost)
                 drawPath(path = cached.hillsFront, color = BackgroundPaths.DayHillFront)
+                drawPath(path = cached.meadowFlowers, color = BackgroundPaths.DaySun)
+                drawPath(path = cached.playMatRim, color = BackgroundPaths.DayFencePost)
                 drawPath(path = cached.playMat, color = BackgroundPaths.DayMat)
             }
         }

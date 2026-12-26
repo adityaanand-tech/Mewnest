@@ -193,6 +193,11 @@ private fun PetCarouselCard(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
+            Text(
+                text = "Default name: ${preset.defaultPetName}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

@@ -327,6 +327,19 @@ object PetPartCatalog {
         )
     )
 
+    val catWhiskers = PetPartSpec(
+        id = "cat_whiskers",
+        label = "Whiskers (Cat)",
+        pivot = "(100, 90)",
+        drawSpecs = listOf(
+            PetVectorStrokeFill(
+                pathData = PetPaths.CAT_WHISKERS,
+                strokeColor = { it.outline.copy(alpha = 0.58f) },
+                strokeWidth = 2.2f
+            )
+        )
+    )
+
     val nose = PetPartSpec(
         id = "nose",
         label = "Nose (Cat)",
@@ -573,6 +586,10 @@ object PetPartCatalog {
                 fillColor = { it.cheeks },
                 strokeColor = { it.outline },
                 strokeWidth = PetPaths.EFFECT_STROKE_WIDTH
+            ),
+            PetVectorStrokeFill(
+                pathData = PetPaths.EFFECT_HEART_HIGHLIGHT,
+                fillColor = { Color.White.copy(alpha = 0.8f) }
             )
         )
     )
@@ -624,9 +641,13 @@ object PetPartCatalog {
         drawSpecs = listOf(
             PetVectorStrokeFill(
                 pathData = PetPaths.EFFECT_BUBBLES,
-                fillColor = { Color.White.copy(alpha = 0.78f) },
+                fillColor = { Color(0xFFBCE6FF).copy(alpha = 0.72f) },
                 strokeColor = { it.outline },
                 strokeWidth = 3f
+            ),
+            PetVectorStrokeFill(
+                pathData = PetPaths.EFFECT_BUBBLES_HIGHLIGHT,
+                fillColor = { Color.White }
             )
         )
     )
@@ -666,6 +687,7 @@ object PetPartCatalog {
         markingSpots,
         markingPugMask,
         cheeks,
+        catWhiskers,
         nose,
         noseDog,
         eyesOpen,

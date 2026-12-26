@@ -26,9 +26,18 @@ object BackgroundPaths {
             "M 150 138 Q 154 132 158 138 L 158 168 L 150 168 Z " +
             "M 182 138 Q 186 132 190 138 L 190 168 L 182 168 Z"
 
-    // Cozy sandy/cream play-mat where the pet roams
+    // Cozy sandy/cream play-mat where the pet roams + stitched outer rim
+    const val PLAY_MAT_RIM =
+        "M 22 183 Q 100 172 178 183 Q 189 226 178 271 Q 100 282 22 271 Q 11 226 22 183 Z"
     const val PLAY_MAT =
         "M 26 186 Q 100 176 174 186 Q 184 226 174 268 Q 100 278 26 268 Q 16 226 26 186 Z"
+
+    // Scattered meadow wildflowers for cozy garden detail
+    const val MEADOW_FLOWERS =
+        "M 16 178 A 3 2.4 0 1 0 22 178 A 3 2.4 0 1 0 16 178 Z " +
+            "M 180 174 A 3 2.4 0 1 0 186 174 A 3 2.4 0 1 0 180 174 Z " +
+            "M 22 282 A 3.2 2.6 0 1 0 28.4 282 A 3.2 2.6 0 1 0 22 282 Z " +
+            "M 170 284 A 3.2 2.6 0 1 0 176.4 284 A 3.2 2.6 0 1 0 170 284 Z"
 
     // Day sky elements: sun + halo + two fluffy clouds
     const val DAY_SUN_HALO =

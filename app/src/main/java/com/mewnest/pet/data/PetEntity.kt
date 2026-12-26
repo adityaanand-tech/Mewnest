@@ -16,6 +16,7 @@ data class PetEntity(
     val energy: Float = GameBalance.INITIAL_STAT_VALUE,
     val cleanliness: Float = GameBalance.INITIAL_STAT_VALUE,
     val isSleeping: Boolean = false,
+    val bondPoints: Int = 0,
     val lastUpdated: Long,
     val createdAt: Long
 ) {
@@ -29,7 +30,8 @@ data class PetEntity(
     fun withStats(
         stats: PetStats,
         isSleeping: Boolean,
-        lastUpdated: Long
+        lastUpdated: Long,
+        bondPoints: Int = this.bondPoints
     ): PetEntity {
         val clamped = stats.clamped()
         return copy(
@@ -38,6 +40,7 @@ data class PetEntity(
             energy = clamped.energy,
             cleanliness = clamped.cleanliness,
             isSleeping = isSleeping,
+            bondPoints = bondPoints.coerceAtLeast(0),
             lastUpdated = lastUpdated
         )
     }

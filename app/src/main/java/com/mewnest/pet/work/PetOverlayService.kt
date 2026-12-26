@@ -2,13 +2,16 @@ package com.mewnest.pet.work
 
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowManager
@@ -24,6 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -38,10 +42,11 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.mewnest.pet.AppContainer
 import com.mewnest.pet.PetApp
 import com.mewnest.pet.art.PetCatalog
-import com.mewnest.pet.art.PetPreset
 import com.mewnest.pet.data.PetEntity
+import com.mewnest.pet.game.OverlayFramePolicy
 import com.mewnest.pet.game.PetAction
 import com.mewnest.pet.game.PetBehavior
+import com.mewnest.pet.game.PetBond
 import com.mewnest.pet.game.PetFrameState
 import com.mewnest.pet.game.PetMood
 import com.mewnest.pet.game.PetPosition
@@ -57,20 +62,22 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import kotlin.math.roundToInt
 
 /**
- * Foreground service that renders the floating roaming pet overlay over other apps
- * while Mewnest is in the background.
+ * Foreground service rendering the optional roaming pet overlay over other apps while Mewnest
+ * is minimized. Uses adaptive frame rates and synchronized Room persistence via [AppContainer].
  */
 @Keep
 class PetOverlayService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val ioSaveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private lateinit var windowManager: WindowManager
+    private lateinit var powerManager: PowerManager
     private lateinit var windowLayoutParams: WindowManager.LayoutParams
     private var overlayView: ComposeView? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
@@ -82,29 +89,44 @@ class PetOverlayService : Service() {
     private var currentPreset by mutableStateOf(PetCatalog.byId(PetEntity.DEFAULT_SKIN_ID))
     private var currentPetEntity: PetEntity? = null
     private var currentStats: PetStats = PetStats()
+    private var currentBondPoints: Int = 0
     private var isSleeping: Boolean = false
     private var lastPetTapMillis: Long = 0L
     private var isDragging: Boolean = false
+    @Volatile
+    private var isScreenOn: Boolean = true
+    private var screenReceiverRegistered: Boolean = false
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> isScreenOn = false
+                Intent.ACTION_SCREEN_ON -> isScreenOn = true
+            }
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WindowManager::class.java)
+        powerManager = getSystemService(PowerManager::class.java)
+        isScreenOn = powerManager.isInteractive
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            persistSnapshotOnBackground()
-            stopSelf()
+            stopWithSynchronizedFlush()
             return START_NOT_STICKY
         }
 
         if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
+            stopWithSynchronizedFlush()
             return START_NOT_STICKY
         }
 
+        resolveContainer().markOverlayRunning()
         startOverlayForeground(currentPetEntity?.name ?: PetEntity.DEFAULT_PET_NAME)
         if (overlayView == null) {
             attachOverlay()
@@ -129,10 +151,26 @@ class PetOverlayService : Service() {
     }
 
     override fun onDestroy() {
-        persistSnapshotOnBackground()
+        val container = resolveContainer()
+        try {
+            flushSnapshotBlocking(container)
+        } finally {
+            container.markOverlayStopped()
+        }
         super.onDestroy()
         serviceScope.cancel()
         detachOverlay()
+    }
+
+    private fun stopWithSynchronizedFlush() {
+        val container = resolveContainer()
+        serviceScope.launch {
+            withContext(NonCancellable) {
+                persistSnapshotNow(container)
+            }
+            container.markOverlayStopped()
+            stopSelf()
+        }
     }
 
     private fun computeScreenSafeRect(): Pair<Float, SafeRect> {
@@ -232,11 +270,17 @@ class PetOverlayService : Service() {
                                         nowMillis = container.clock.millis(),
                                         lastPetMillis = lastPetTapMillis
                                     )
+                                    if (result.happinessRewarded) {
+                                        currentBondPoints = PetBond.awardPoints(
+                                            currentBondPoints,
+                                            PetBond.PET_POINTS
+                                        )
+                                    }
                                     currentStats = result.stats
                                     lastPetTapMillis = result.lastPetMillis
                                     petBehavior.startBeingPetted()
                                     container.soundManager.play(PetSound.PURR)
-                                    persistSnapshotOnBackground()
+                                    serviceScope.launch { persistSnapshotNow(container) }
                                 }
                             }
                             .pointerInput(Unit) {
@@ -272,12 +316,15 @@ class PetOverlayService : Service() {
             return
         }
 
+        registerScreenReceiver()
+
         serviceScope.launch {
             val loaded = container.petRepository.loadOrCreatePet()
             val settings = container.petRepository.getOrCreateSettings()
             currentPetEntity = loaded
             currentPreset = PetCatalog.byId(loaded.skinId)
             currentStats = loaded.toStats()
+            currentBondPoints = loaded.bondPoints
             isSleeping = loaded.isSleeping
             container.soundManager.isMuted = !settings.soundOn
             if (isSleeping) {
@@ -289,14 +336,16 @@ class PetOverlayService : Service() {
 
             var lastStepMillis = container.clock.millis()
             var lastSaveMillis = lastStepMillis
+            var nextDelayMs = OverlayFramePolicy.ACTIVE_DELAY_MS
             while (isActive) {
-                delay(OVERLAY_FRAME_DELAY_MS)
+                delay(nextDelayMs)
                 if (!Settings.canDrawOverlays(this@PetOverlayService)) {
-                    persistSnapshotOnBackground()
+                    persistSnapshotNow(container)
                     detachOverlay()
                     stopSelf()
                     break
                 }
+
                 val now = container.clock.millis()
                 val elapsedMillis = now - lastStepMillis
                 lastStepMillis = now
@@ -304,28 +353,71 @@ class PetOverlayService : Service() {
                 if (elapsedMillis > 0L) {
                     currentStats = currentStats.applyDecay(elapsedMillis, isSleeping)
                 }
-                val dt = (elapsedMillis / 1000f).coerceIn(0f, 0.05f)
-                val mood = currentStats.mood(isSleeping = isSleeping)
-                val frame = petBehavior.update(dt, mood)
-                currentFrame = frame
 
-                if (!isDragging) {
-                    val d = currentDensity
-                    val targetXPx = (frame.position.x * d).roundToInt()
-                    val targetYPx = ((frame.position.y + frame.walkBobOffsetY) * d).roundToInt()
-                    if (targetXPx != windowLayoutParams.x || targetYPx != windowLayoutParams.y) {
-                        windowLayoutParams.x = targetXPx
-                        windowLayoutParams.y = targetYPx
-                        safeUpdateOverlayLayout()
+                if (isScreenOn) {
+                    val dt = (elapsedMillis / 1000f).coerceIn(0f, 0.2f)
+                    val mood = currentStats.mood(isSleeping = isSleeping)
+                    val frame = petBehavior.update(dt, mood)
+                    currentFrame = frame
+
+                    if (!isDragging) {
+                        val d = currentDensity
+                        val targetXPx = (frame.position.x * d).roundToInt()
+                        val targetYPx = ((frame.position.y + frame.walkBobOffsetY) * d).roundToInt()
+                        if (OverlayFramePolicy.shouldUpdateWindowLayout(
+                                currentX = windowLayoutParams.x,
+                                currentY = windowLayoutParams.y,
+                                targetX = targetXPx,
+                                targetY = targetYPx
+                            )
+                        ) {
+                            windowLayoutParams.x = targetXPx
+                            windowLayoutParams.y = targetYPx
+                            safeUpdateOverlayLayout()
+                        }
                     }
+
+                    nextDelayMs = OverlayFramePolicy.frameDelayMillis(
+                        state = frame.state,
+                        isScreenOn = true,
+                        isPowerSaveMode = powerManager.isPowerSaveMode,
+                        isDragging = isDragging
+                    )
+                } else {
+                    nextDelayMs = OverlayFramePolicy.SCREEN_OFF_POLL_DELAY_MS
                 }
 
                 if (now - lastSaveMillis >= 10_000L) {
                     lastSaveMillis = now
-                    persistSnapshotOnBackground()
+                    persistSnapshotNow(container)
                 }
             }
         }
+    }
+
+    private fun registerScreenReceiver() {
+        if (screenReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+        }
+        ContextCompat.registerReceiver(
+            this,
+            screenReceiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        screenReceiverRegistered = true
+    }
+
+    private fun unregisterScreenReceiver() {
+        if (!screenReceiverRegistered) return
+        try {
+            unregisterReceiver(screenReceiver)
+        } catch (_: IllegalArgumentException) {
+            // Already unregistered
+        }
+        screenReceiverRegistered = false
     }
 
     private fun safeUpdateOverlayLayout() {
@@ -342,21 +434,34 @@ class PetOverlayService : Service() {
         (applicationContext as? PetApp)?.container
             ?: AppContainer(applicationContext, Clock.systemDefaultZone())
 
-    private fun persistSnapshotOnBackground() {
+    private suspend fun persistSnapshotNow(container: AppContainer) {
         val entity = currentPetEntity ?: return
-        val statsSnapshot = currentStats
-        val sleepingSnapshot = isSleeping
-        val container = resolveContainer()
-        ioSaveScope.launch(NonCancellable) {
-            currentPetEntity = container.petRepository.savePet(
+        currentPetEntity = withContext(Dispatchers.IO) {
+            container.petRepository.savePet(
                 current = entity,
-                stats = statsSnapshot,
-                isSleeping = sleepingSnapshot
+                stats = currentStats,
+                isSleeping = isSleeping,
+                bondPoints = currentBondPoints
             )
         }
     }
 
+    private fun flushSnapshotBlocking(container: AppContainer) {
+        val entity = currentPetEntity ?: return
+        runBlocking(Dispatchers.IO) {
+            withContext(NonCancellable) {
+                currentPetEntity = container.petRepository.savePet(
+                    current = entity,
+                    stats = currentStats,
+                    isSleeping = isSleeping,
+                    bondPoints = currentBondPoints
+                )
+            }
+        }
+    }
+
     private fun detachOverlay() {
+        unregisterScreenReceiver()
         overlayView?.let { view ->
             if (view.isAttachedToWindow) {
                 try {
@@ -405,7 +510,6 @@ class PetOverlayService : Service() {
     companion object {
         private const val ACTION_STOP = "com.mewnest.pet.action.STOP_OVERLAY"
         private const val OVERLAY_PET_SIZE_DP = 104f
-        private const val OVERLAY_FRAME_DELAY_MS = 33L
 
         fun start(context: Context) {
             if (!Settings.canDrawOverlays(context)) return

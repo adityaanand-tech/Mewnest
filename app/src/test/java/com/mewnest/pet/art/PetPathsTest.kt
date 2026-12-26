@@ -13,7 +13,7 @@ class PetPathsTest {
     fun allPartsHaveUniqueIds() {
         val ids = PetPartCatalog.allParts.map { it.id }
         assertEquals(ids.distinct().size, ids.size)
-        assertEquals(42, ids.size)
+        assertEquals(43, ids.size)
     }
 
     @Test

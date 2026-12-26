@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 class ReminderPolicyTest {
@@ -125,5 +126,22 @@ class ReminderPolicyTest {
             clock = daytimeClock
         )
         assertTrue(allowed is ReminderDecision.Post)
+    }
+
+    @Test
+    fun handlesMidnightBoundaryAndTimezoneShiftCorrectly() {
+        val hungry = PetStats(hunger = 18f, happiness = 80f, energy = 80f, cleanliness = 80f)
+        val instant = Instant.parse("2026-12-24T17:30:00Z")
+        // In UTC (17:30), 22:00..08:00 is awake daytime -> Post
+        val utcClock = Clock.fixed(instant, ZoneOffset.UTC)
+        assertTrue(
+            ReminderPolicy.evaluate("Mochi", hungry, false, true, 22, 8, 0L, utcClock) is ReminderDecision.Post
+        )
+        // Same instant in Asia/Tokyo (+09:00 -> 02:30 AM next day) falls inside quiet hours -> Skip
+        val tokyoClock = Clock.fixed(instant, ZoneId.of("Asia/Tokyo"))
+        assertEquals(
+            ReminderDecision.Skip,
+            ReminderPolicy.evaluate("Mochi", hungry, false, true, 22, 8, 0L, tokyoClock)
+        )
     }
 }

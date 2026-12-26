@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mewnest.pet.AppContainer
 import com.mewnest.pet.art.PetCatalog
 import com.mewnest.pet.art.PetPreset
+import com.mewnest.pet.art.PetSpecies
 import com.mewnest.pet.data.PetEntity
 import com.mewnest.pet.data.PetRepository
 import com.mewnest.pet.data.SettingsEntity
@@ -18,6 +19,7 @@ import com.mewnest.pet.game.FoodType
 import com.mewnest.pet.game.GameBalance
 import com.mewnest.pet.game.PetAction
 import com.mewnest.pet.game.PetBehavior
+import com.mewnest.pet.game.PetBond
 import com.mewnest.pet.game.PetFrameState
 import com.mewnest.pet.game.PetMood
 import com.mewnest.pet.game.PetPosition
@@ -28,6 +30,7 @@ import com.mewnest.pet.game.PetStats
 import com.mewnest.pet.game.PlayBallAction
 import com.mewnest.pet.game.SafeRect
 import com.mewnest.pet.game.SleepAction
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +39,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Clock
 
 data class DroppedFood(
@@ -64,6 +68,7 @@ sealed interface PetEvent {
 
     data class CompleteOnboarding(val petName: String, val preset: PetPreset) : PetEvent
     data class SelectPreset(val preset: PetPreset) : PetEvent
+    data class RenamePet(val newName: String) : PetEvent
     data class SetSoundEnabled(val enabled: Boolean) : PetEvent
     data class SetNotificationsEnabled(val enabled: Boolean) : PetEvent
     data class SetQuietHours(val startHour: Int, val endHour: Int) : PetEvent
@@ -78,6 +83,9 @@ data class PetUiState(
     val preset: PetPreset = PetCatalog.byId(PetEntity.DEFAULT_SKIN_ID),
     val stats: PetStats = PetStats(),
     val mood: PetMood = PetMood.HAPPY,
+    val bondPoints: Int = 0,
+    val bondLevel: Int = 1,
+    val bondProgress: Float = 0f,
     val isSleeping: Boolean = false,
     val isNight: Boolean = false,
     val settings: SettingsEntity = SettingsEntity(),
@@ -85,18 +93,20 @@ data class PetUiState(
     val pendingNotificationPrompt: Boolean = false,
     val frameState: PetFrameState? = null,
     val droppedFood: DroppedFood? = null,
-    val activeBallPosition: PetPosition? = null
+    val activeBallPosition: PetPosition? = null,
+    val petBubble: String? = null
 )
 
 /**
- * Coordinates [PetRepository] persistence, offline/real-time decay, sound playback,
- * settings, onboarding, and [PetBehavior] frame ticks.
+ * Coordinates [PetRepository] persistence, offline/real-time decay, bond growth,
+ * sound playback, settings, onboarding, and [PetBehavior] frame ticks.
  */
 class PetViewModel(
     private val repository: PetRepository,
     private val clock: Clock,
     private val soundPlayer: PetSoundPlayer = PetSoundPlayer {},
-    private val onMuteChanged: (Boolean) -> Unit = {}
+    private val onMuteChanged: (Boolean) -> Unit = {},
+    private val beforeForegroundReload: suspend () -> Unit = {}
 ) : ViewModel() {
 
     private var currentBounds = SafeRect(
@@ -109,6 +119,7 @@ class PetViewModel(
 
     private var currentEntity: PetEntity? = null
     private var currentStats: PetStats = PetStats()
+    private var currentBondPoints: Int = 0
     private var currentSettings: SettingsEntity = SettingsEntity()
     private var isSleeping: Boolean = false
     private var lastSimClockMillis: Long = clock.millis()
@@ -116,6 +127,8 @@ class PetViewModel(
     private var hasBeenBackgrounded: Boolean = false
     private var pendingNotificationPrompt: Boolean = false
     private var activeDroppedFood: DroppedFood? = null
+    private var activeBubble: String? = null
+    private var bubbleClearJob: Job? = null
 
     private val _uiState = MutableStateFlow(
         PetUiState(
@@ -147,6 +160,9 @@ class PetViewModel(
             is PetEvent.Feed -> {
                 isSleeping = false
                 currentStats = FeedAction.apply(currentStats, event.food)
+                val levelBefore = PetBond.levelForPoints(currentBondPoints)
+                currentBondPoints = PetBond.awardPoints(currentBondPoints, PetBond.FEED_POINTS)
+                val levelAfter = PetBond.levelForPoints(currentBondPoints)
                 val target = if (event.targetX != null && event.targetY != null) {
                     currentBounds.clamp(event.targetX, event.targetY)
                 } else {
@@ -155,6 +171,16 @@ class PetViewModel(
                 activeDroppedFood = target?.let { DroppedFood(event.food, it) }
                 behavior.startEating(target?.x, target?.y)
                 soundPlayer.play(PetSound.CHEW)
+                val msg = if (levelAfter > levelBefore) {
+                    "Level up! Lv.$levelAfter!"
+                } else {
+                    when (event.food) {
+                        FoodType.TREAT -> "Sweet treat!"
+                        FoodType.KIBBLE -> "Yum, crunchy!"
+                        FoodType.FISH -> "Delicious fish!"
+                    }
+                }
+                showBubble(msg)
                 if (!currentSettings.hasPromptedNotificationPermission && currentSettings.notificationsOn) {
                     pendingNotificationPrompt = true
                 }
@@ -167,16 +193,31 @@ class PetViewModel(
                     nowMillis = clock.millis(),
                     lastPetMillis = lastPetTapMillis
                 )
+                val levelBefore = PetBond.levelForPoints(currentBondPoints)
+                if (result.happinessRewarded) {
+                    currentBondPoints = PetBond.awardPoints(currentBondPoints, PetBond.PET_POINTS)
+                }
+                val levelAfter = PetBond.levelForPoints(currentBondPoints)
                 currentStats = result.stats
                 lastPetTapMillis = result.lastPetMillis
                 activeDroppedFood = null
                 behavior.startBeingPetted()
                 soundPlayer.play(PetSound.PURR)
+                val isDog = PetCatalog.byId(currentEntity?.skinId).species == PetSpecies.DOG
+                val msg = when {
+                    levelAfter > levelBefore -> "Level up! Lv.$levelAfter!"
+                    isDog -> "Woof! Happy~"
+                    else -> "Purr~ Happy!"
+                }
+                showBubble(msg)
             }
 
             is PetEvent.FlickBall -> {
                 isSleeping = false
                 currentStats = PlayBallAction.apply(currentStats)
+                val levelBefore = PetBond.levelForPoints(currentBondPoints)
+                currentBondPoints = PetBond.awardPoints(currentBondPoints, PetBond.BALL_POINTS)
+                val levelAfter = PetBond.levelForPoints(currentBondPoints)
                 activeDroppedFood = null
                 val landing = PlayBallAction.computeBallLanding(
                     startX = event.startX,
@@ -187,14 +228,19 @@ class PetViewModel(
                 )
                 behavior.startPlaying(landing.x, landing.y)
                 soundPlayer.play(PetSound.BALL)
+                showBubble(if (levelAfter > levelBefore) "Level up! Lv.$levelAfter!" else "Catch time!")
             }
 
             PetEvent.CleanPet -> {
                 isSleeping = false
                 currentStats = CleanAction.apply(currentStats)
+                val levelBefore = PetBond.levelForPoints(currentBondPoints)
+                currentBondPoints = PetBond.awardPoints(currentBondPoints, PetBond.CLEAN_POINTS)
+                val levelAfter = PetBond.levelForPoints(currentBondPoints)
                 activeDroppedFood = null
                 behavior.startBeingCleaned()
                 soundPlayer.play(PetSound.SPLASH)
+                showBubble(if (levelAfter > levelBefore) "Level up! Lv.$levelAfter!" else "So sparkly clean!")
             }
 
             PetEvent.ToggleSleep -> {
@@ -203,8 +249,10 @@ class PetViewModel(
                 if (isSleeping) {
                     behavior.startSleeping()
                     soundPlayer.play(PetSound.YAWN)
+                    showBubble("Sweet dreams...")
                 } else {
                     behavior.wakeUp()
+                    showBubble("Good morning!")
                 }
             }
 
@@ -216,6 +264,7 @@ class PetViewModel(
                         species = event.preset.species.name.lowercase()
                     )
                     currentEntity = pet
+                    currentBondPoints = pet.bondPoints
                     currentSettings = settings
                     publishState(deltaSeconds = 0f)
                 }
@@ -228,6 +277,17 @@ class PetViewModel(
                         skinId = event.preset.id,
                         species = event.preset.species.name.lowercase()
                     )
+                    showBubble("Hi! I'm ${event.preset.displayName}!")
+                    publishState(deltaSeconds = 0f)
+                }
+                return
+            }
+
+            is PetEvent.RenamePet -> {
+                viewModelScope.launch {
+                    val renamed = repository.renamePet(event.newName)
+                    currentEntity = renamed
+                    showBubble("Call me ${renamed.name}!")
                     publishState(deltaSeconds = 0f)
                 }
                 return
@@ -270,6 +330,7 @@ class PetViewModel(
                     val fresh = repository.resetPet()
                     currentEntity = fresh
                     currentStats = fresh.toStats()
+                    currentBondPoints = fresh.bondPoints
                     isSleeping = false
                     lastSimClockMillis = clock.millis()
                     lastPetTapMillis = 0L
@@ -310,6 +371,7 @@ class PetViewModel(
         if (!hasBeenBackgrounded) return
         hasBeenBackgrounded = false
         viewModelScope.launch {
+            beforeForegroundReload()
             loadFromRepository()
         }
     }
@@ -357,6 +419,9 @@ class PetViewModel(
             preset = PetCatalog.byId(currentEntity?.skinId),
             stats = currentStats,
             mood = mood,
+            bondPoints = currentBondPoints,
+            bondLevel = PetBond.levelForPoints(currentBondPoints),
+            bondProgress = PetBond.progressInLevel(currentBondPoints),
             isSleeping = isSleeping,
             isNight = DayNightCycle.isNight(clock),
             settings = currentSettings,
@@ -364,8 +429,19 @@ class PetViewModel(
             pendingNotificationPrompt = pendingNotificationPrompt,
             frameState = frameState,
             droppedFood = activeDroppedFood,
-            activeBallPosition = ballPosition
+            activeBallPosition = ballPosition,
+            petBubble = activeBubble
         )
+    }
+
+    private fun showBubble(text: String) {
+        activeBubble = text
+        bubbleClearJob?.cancel()
+        bubbleClearJob = viewModelScope.launch {
+            delay(BUBBLE_DURATION_MS)
+            activeBubble = null
+            publishState(deltaSeconds = 0f)
+        }
     }
 
     private suspend fun loadFromRepository() {
@@ -373,6 +449,7 @@ class PetViewModel(
         val settings = repository.getOrCreateSettings()
         currentEntity = loaded
         currentStats = loaded.toStats()
+        currentBondPoints = loaded.bondPoints
         currentSettings = settings
         isSleeping = loaded.isSleeping
         lastSimClockMillis = clock.millis()
@@ -391,11 +468,14 @@ class PetViewModel(
         currentEntity = repository.savePet(
             current = entity,
             stats = currentStats,
-            isSleeping = isSleeping
+            isSleeping = isSleeping,
+            bondPoints = currentBondPoints
         )
     }
 
     companion object {
+        private const val BUBBLE_DURATION_MS = 2_400L
+
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val soundManager = container.soundManager
@@ -403,7 +483,12 @@ class PetViewModel(
                     repository = container.petRepository,
                     clock = container.clock,
                     soundPlayer = soundManager,
-                    onMuteChanged = { muted -> soundManager.isMuted = muted }
+                    onMuteChanged = { muted -> soundManager.isMuted = muted },
+                    beforeForegroundReload = {
+                        withTimeoutOrNull(1_500L) {
+                            container.awaitOverlayStoppedIfActive()
+                        }
+                    }
                 )
             }
         }

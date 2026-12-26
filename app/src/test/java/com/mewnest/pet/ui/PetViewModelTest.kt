@@ -136,6 +136,12 @@ class PetViewModelTest {
             vm.onEvent(PetEvent.SelectPreset(corgi))
             testDispatcher.scheduler.runCurrent()
             assertEquals("dog_corgi", vm.uiState.value.preset.id)
+            assertEquals("Hi! I'm Corgi!", vm.uiState.value.petBubble)
+
+            vm.onEvent(PetEvent.RenamePet("Waffles"))
+            testDispatcher.scheduler.runCurrent()
+            assertEquals("Waffles", vm.uiState.value.petName)
+            assertEquals("Call me Waffles!", vm.uiState.value.petBubble)
 
             // Reset restores initial stats
             vm.onEvent(PetEvent.ResetPet)

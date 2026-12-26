@@ -2,8 +2,8 @@ package com.mewnest.pet.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -22,7 +23,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,8 +44,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.mewnest.pet.art.PetCatalog
 import com.mewnest.pet.data.SettingsEntity
+import com.mewnest.pet.game.PetIdlePose
+import com.mewnest.pet.game.PetMood
+import com.mewnest.pet.game.PetNameSanitizer
+import com.mewnest.pet.ui.theme.CocoaOutline
 import com.mewnest.pet.ui.theme.CoralCheek
+import com.mewnest.pet.ui.theme.SunAccent
 import com.mewnest.pet.work.PetOverlayService
 
 /**
@@ -57,13 +66,17 @@ fun SettingsScreen(
     onSetNotificationsEnabled: (Boolean) -> Unit,
     onSetQuietHours: (startHour: Int, endHour: Int) -> Unit,
     onSetOverlayEnabled: (Boolean) -> Unit,
+    onRenamePet: (String) -> Unit,
     onResetPet: () -> Unit,
-    onOpenPartsKit: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var showResetDialog by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var renameDraft by remember(petName) { mutableStateOf(petName) }
+    var showAboutDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
     var showOverlayPermissionDialog by remember { mutableStateOf(false) }
     var awaitingOverlayGrant by remember { mutableStateOf(false) }
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
@@ -157,18 +170,21 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Pet & Art Tools",
+                        text = "Your Companion",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     OutlinedButton(
-                        onClick = onOpenPartsKit,
+                        onClick = {
+                            renameDraft = petName
+                            showRenameDialog = true
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
-                            .semantics { contentDescription = "Open SVG parts preview screen" }
+                            .semantics { contentDescription = "Rename $petName" }
                     ) {
-                        Text(text = "Inspect SVG Parts Kit")
+                        Text(text = "Rename $petName")
                     }
                     FilledTonalButton(
                         onClick = { showResetDialog = true },
@@ -181,11 +197,207 @@ fun SettingsScreen(
                             .defaultMinSize(minHeight = 48.dp)
                             .semantics { contentDescription = "Reset pet stats" }
                     ) {
-                        Text(text = "Reset $petName", fontWeight = FontWeight.SemiBold)
+                        Text(text = "Reset $petName's stats", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.background,
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            PetCanvas(
+                                mood = PetMood.HAPPY,
+                                pose = PetIdlePose(),
+                                preset = PetCatalog.byId("cat_tabby_ginger"),
+                                modifier = Modifier
+                                    .padding(4.dp)
+                                    .size(44.dp)
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "About Mewnest · v1.0.2",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Crafted by Aditya Anand",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = CocoaOutline
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Mewnest is a calm, ad-free virtual companion app with 20 hand-crafted vector cats and dogs that live in your meadow and can roam over your screen.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f)
+                    )
+
+                    Surface(
+                        color = SunAccent.copy(alpha = 0.25f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "Developer: Aditya Anand",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = CocoaOutline
+                            )
+                            Text(
+                                text = "Built independently with Kotlin & Jetpack Compose to be joyful, lightweight on battery, and 100% offline.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f)
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { showAboutDialog = true },
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .semantics { contentDescription = "Open about Mewnest and developer info" }
+                        ) {
+                            Text(text = "About App")
+                        }
+                        OutlinedButton(
+                            onClick = { showPrivacyDialog = true },
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .semantics { contentDescription = "Read privacy promise" }
+                        ) {
+                            Text(text = "Privacy")
+                        }
                     }
                 }
             }
         }
+    }
+
+    if (showRenameDialog) {
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            title = { Text(text = "Rename $petName") },
+            text = {
+                OutlinedTextField(
+                    value = renameDraft,
+                    onValueChange = { raw ->
+                        val clean = raw.filterNot { Character.isISOControl(it) }
+                        if (clean.length <= 20) renameDraft = clean
+                    },
+                    singleLine = true,
+                    label = { Text(text = "Pet name") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val cleaned = PetNameSanitizer.sanitize(renameDraft, fallback = petName)
+                        showRenameDialog = false
+                        onRenamePet(cleaned)
+                    },
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .semantics { contentDescription = "Save pet name" }
+                ) {
+                    Text(text = "Save")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showRenameDialog = false },
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .semantics { contentDescription = "Cancel rename pet" }
+                ) {
+                    Text(text = "Cancel")
+                }
+            }
+        )
+    }
+
+    if (showAboutDialog) {
+        AlertDialog(
+            onDismissRequest = { showAboutDialog = false },
+            title = { Text(text = "About Mewnest") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Mewnest brings 20 cute vector cats and dogs right onto your phone. Feed, play ball, bathe, tuck your buddy into bed, and grow your friendship level every day."
+                    )
+                    Text(
+                        text = "Developer: Aditya Anand",
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Designed by Aditya Anand as an ad-free, offline-first virtual pet that respects your battery, screen space, and privacy.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showAboutDialog = false },
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .semantics { contentDescription = "Close about dialog" }
+                ) {
+                    Text(text = "Close")
+                }
+            }
+        )
+    }
+
+    if (showPrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            title = { Text(text = "Privacy & Offline Promise") },
+            text = {
+                Text(
+                    text = "Mewnest never requests internet permission, includes no ads or analytics SDKs, and saves your pet name, stats, and preferences strictly on your device."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showPrivacyDialog = false },
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .semantics { contentDescription = "Close privacy dialog" }
+                ) {
+                    Text(text = "Got it")
+                }
+            }
+        )
     }
 
     if (showResetDialog) {
@@ -238,7 +450,7 @@ fun SettingsScreen(
                         onClick = {
                             val appInfoIntent = Intent(
                                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.parse("package:${context.packageName}")
+                                "package:${context.packageName}".toUri()
                             )
                             try {
                                 awaitingOverlayGrant = true
@@ -263,7 +475,7 @@ fun SettingsScreen(
                         showOverlayPermissionDialog = false
                         val intent = Intent(
                             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:${context.packageName}")
+                            "package:${context.packageName}".toUri()
                         )
                         try {
                             awaitingOverlayGrant = true

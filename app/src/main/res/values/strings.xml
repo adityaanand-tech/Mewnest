@@ -1,6 +1,13 @@
 <resources>
     <string name="app_name">Mewnest</string>
-    <string name="screen_title_pet">Pet</string>
+    <string name="action_feed">Feed</string>
+    <string name="action_ball">Ball</string>
+    <string name="action_clean">Clean</string>
+    <string name="action_sleep">Sleep</string>
+    <string name="action_wake">Wake</string>
+    <string name="feed_tray_hint">Drag food onto your pet, or tap food then tap pet</string>
+    <string name="nav_pets">Pets</string>
+    <string name="nav_settings">Settings</string>
     <string name="notification_channel_name">Pet care reminders</string>
     <string name="notification_channel_description">Gentle reminders when your pet is hungry or misses you</string>
     <string name="overlay_channel_name">Floating pet overlay</string>
